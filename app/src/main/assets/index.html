@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<title>玄机六爻</title>
+<style>
+  :root{
+    --bg:#0d1117; --bg2:#121821; --panel:#161d27; --panel2:#1c2532;
+    --line:#2a3546; --gold:#e3c07a; --gold2:#b9954f; --ink:#c8d3e0;
+    --ink2:#8b9bb0; --red:#e05c5c; --green:#57b894; --blue:#6aa8e0;
+    --shadow:0 2px 12px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:"Noto Serif CJK SC","Source Han Serif SC","Songti SC",serif;
+    font-size:15px;line-height:1.55;overscroll-behavior:none}
+  body{background:
+     radial-gradient(1200px 600px at 50% -10%, #1b2432 0%, transparent 60%),
+     linear-gradient(#0d1117,#0a0e13);}
+  #app{display:flex;flex-direction:column;height:100%;max-width:560px;margin:0 auto;position:relative}
+  header{padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;text-align:center;position:relative}
+  header h1{margin:0;font-size:19px;letter-spacing:.36em;color:var(--gold);font-weight:600;
+    text-shadow:0 0 18px rgba(227,192,122,.28)}
+  header .sub{font-size:11px;color:var(--ink2);letter-spacing:.18em;margin-top:2px}
+  main{flex:1;overflow-y:auto;overflow-x:hidden;padding:6px 12px 12px;-webkit-overflow-scrolling:touch}
+  section{display:none;animation:fade .25s ease}
+  section.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
+    border-radius:14px;padding:12px;margin:10px 0;box-shadow:var(--shadow)}
+  .card h3{margin:0 0 10px;font-size:14px;color:var(--gold);font-weight:600;letter-spacing:.08em;
+    display:flex;align-items:center;gap:7px}
+  .card h3::before{content:"";width:3px;height:13px;background:var(--gold2);border-radius:2px}
+  .row{display:flex;gap:8px}
+  .row>*{flex:1}
+  label.f{display:block;font-size:12px;color:var(--ink2);margin:8px 0 4px}
+  input,select,textarea{width:100%;background:#0f1620;border:1px solid var(--line);color:var(--ink);
+    border-radius:9px;padding:9px 10px;font-size:14px;font-family:inherit;outline:none}
+  input:focus,textarea:focus,select:focus{border-color:var(--gold2)}
+  textarea{resize:none;height:58px}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:10px;font-size:14px;padding:11px 12px;
+    background:#1e2836;color:var(--ink);border:1px solid var(--line);transition:.15s;letter-spacing:.06em}
+  button:active{transform:scale(.975)}
+  button.pri{background:linear-gradient(180deg,#3a2f1b,#2a2214);border-color:var(--gold2);color:var(--gold);
+    font-weight:600}
+  button.pri:active{background:#463820}
+  button.mini{padding:7px 10px;font-size:12.5px;border-radius:8px}
+  /* 占法宫格 */
+  .back{display:inline-block;font-size:12.5px;color:var(--ink2);padding:2px 0 8px;cursor:pointer}
+  .back:active{color:var(--gold)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .gcard{background:linear-gradient(160deg,#141b25,#10161f);border:1px solid var(--line);
+    border-radius:12px;padding:13px 12px;cursor:pointer;position:relative;overflow:hidden;
+    transition:transform .12s,border-color .12s}
+  .gcard:active{transform:scale(.97);border-color:var(--gold2)}
+  .gcard .ico{font-size:20px;line-height:1;margin-bottom:7px;color:var(--gold2)}
+  .gcard .nm{font-size:14.5px;color:var(--ink);letter-spacing:.05em}
+  .gcard .dc{font-size:10.5px;color:var(--ink2);margin-top:3px;line-height:1.5}
+  .gcard.wide{grid-column:span 2}
+  .gcard.hot{border-color:rgba(201,162,74,.45);
+    background:linear-gradient(160deg,#1c2431,#131a24)}
+
+  /* 九宫格（奇门） */
+  .qm{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:8px}
+  .qmc{background:#0d131b;border:1px solid var(--line);border-radius:8px;padding:7px 5px;
+    text-align:center;min-height:74px;display:flex;flex-direction:column;justify-content:center}
+  .qmc .g{font-size:10px;color:var(--ink2)}
+  .qmc .st{font-size:12px;color:var(--gold);margin:1px 0}
+  .qmc .gan{font-size:11px;color:var(--ink)}
+  .qmc .dr{font-size:11px;color:#8fd0a0}
+  .qmc .gd{font-size:9.5px;color:var(--ink2);margin-top:1px}
+  .qmc.bad .dr{color:#e08b8b}
+
+  /* 四柱表 */
+  .bz{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:8px}
+  .bzc{background:#0d131b;border:1px solid var(--line);border-radius:8px;padding:8px 4px;text-align:center}
+  .bzc .lb{font-size:10px;color:var(--ink2)}
+  .bzc .gz{font-size:17px;color:var(--gold);margin:3px 0;letter-spacing:.06em}
+  .bzc .ss{font-size:10.5px;color:var(--ink)}
+
+  .tabbar{display:flex;border-top:1px solid var(--line);background:rgba(13,17,23,.94);
+    padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(8px)}
+  .tabbar div{flex:1;text-align:center;padding:9px 0 8px;font-size:11.5px;color:var(--ink2);
+    letter-spacing:.1em;position:relative}
+  .tabbar div.on{color:var(--gold)}
+  .tabbar div.on::after{content:"";position:absolute;top:0;left:26%;width:48%;height:2px;
+    background:var(--gold);border-radius:0 0 2px 2px}
+  .tabbar i{display:block;font-size:15px;font-style:normal;margin-bottom:1px;opacity:.9}
+
+  /* 卦盘表 */
+  .pan{width:100%;border-collapse:collapse;font-size:13.5px}
+  .pan td{padding:5px 3px;text-align:center;border-bottom:1px solid rgba(42,53,70,.55);vertical-align:middle}
+  .pan tr:last-child td{border-bottom:none}
+  .pan .gn{color:var(--blue);font-size:12px;width:34px}
+  .pan .fs{color:#6d5c9e;font-size:11.5px;width:44px;line-height:1.25}
+  .pan .qz{text-align:right;width:78px;padding-right:6px}
+  .pan .sx{width:26px;color:var(--red);font-size:12px;font-weight:600}
+  .pan .bz{text-align:left;width:78px;padding-left:6px}
+  .pan .yao{width:74px;font-family:ui-monospace,Menlo,monospace;letter-spacing:1px}
+  .yao-s i.bar{background:var(--gold)}
+  .yao-m i.bar{background:var(--red)}
+  .yl{display:flex;justify-content:center;align-items:center;gap:4px;height:12px}
+  .yl i.bar{display:block;height:3.5px;width:30px;border-radius:2px;background:var(--gold)}
+  .yl i.bar.s{width:13px}
+  .yl i.bar.mv{background:var(--red)}
+  .kong{color:#7a6a3a;font-size:10.5px;margin-left:1px}
+  .move-dot{color:var(--red);font-size:12px}
+
+  /* 爻线图形 */
+  .glyph{display:flex;flex-direction:column-reverse;gap:3px;align-items:center;padding:4px 0}
+  .glyph .l{display:flex;align-items:center;gap:2px;height:5px}
+  .glyph .l b{display:block;background:var(--gold);height:3px;border-radius:1px;width:22px}
+  .glyph .l b.y{width:22px}
+  .glyph .l b.n{width:9px}
+  .glyph .l .gap{width:4px}
+  .glyph .l.mv b{background:var(--red)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .chip{background:#0f1620;border:1px solid var(--line);border-radius:999px;padding:4px 10px;
+    font-size:12px;color:var(--ink2)}
+  .chip b{color:var(--gold);font-weight:600}
+  .chip.k b{color:var(--red)}
+  .muted{color:var(--ink2);font-size:12.5px}
+  .gua-title{font-size:20px;color:var(--gold);letter-spacing:.1em;text-align:center;margin:2px 0 6px}
+  .gua-sub{text-align:center;font-size:12px;color:var(--ink2);letter-spacing:.1em;margin-bottom:8px}
+  .quote{border-left:2px solid var(--gold2);padding:2px 0 2px 10px;margin:8px 0;color:#d7dfe9;font-size:13.5px}
+  .quote i{display:block;font-style:normal;font-size:11.5px;color:var(--ink2);margin-bottom:2px}
+  .note{font-size:13px;margin:6px 0;padding-left:14px;position:relative;color:#c2ccd8}
+  .note::before{content:"·";position:absolute;left:4px;color:var(--gold2)}
+  .lucky{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;border:1px solid}
+  .lv-吉,.lv-大吉,.lv-中吉{color:var(--green);border-color:rgba(87,184,148,.4);background:rgba(87,184,148,.1)}
+  .lv-凶,.lv-小凶{color:var(--red);border-color:rgba(224,92,92,.4);background:rgba(224,92,92,.1)}
+  .lv-平{color:var(--ink2);border-color:var(--line)}
+
+  /* 铜钱 */
+  .coins{display:flex;justify-content:center;gap:14px;padding:18px 0 10px;perspective:600px}
+  .coin{width:52px;height:52px;border-radius:50%;position:relative;transform-style:preserve-3d;
+    background:radial-gradient(circle at 32% 28%,#f0d69a,#b58c3d 55%,#7a5c22);
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.18), 0 3px 10px rgba(0,0,0,.5);
+    display:flex;align-items:center;justify-content:center;transition:transform .16s}
+  .coin::after{content:"";position:absolute;width:15px;height:15px;background:var(--bg);
+    border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+  .coin .zi{position:absolute;font-size:9px;color:rgba(60,40,10,.75);font-weight:700}
+  .coin.roll{animation:roll .55s cubic-bezier(.4,0,.3,1)}
+  .coin.back{background:radial-gradient(circle at 32% 28%,#c9c9c9,#8d8d8d 55%,#5d5d5d)}
+  @keyframes roll{0%{transform:rotateY(0) translateY(0)}45%{transform:rotateY(540deg) translateY(-18px)}
+    100%{transform:rotateY(1080deg) translateY(0)}}
+
+  .yaostack{display:flex;flex-direction:column-reverse;gap:7px;align-items:center;padding:8px 0}
+  .yaorow{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink2)}
+  .yaorow .b{display:flex;gap:3px;align-items:center;height:8px}
+  .yaorow .b i{display:block;height:4px;background:var(--gold);border-radius:2px;width:30px}
+  .yaorow .b i.h{width:13px}
+  .yaorow .b i.mv{background:var(--red)}
+
+  .gua-list{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .gua-item{background:#0f1620;border:1px solid var(--line);border-radius:10px;padding:8px 4px;
+    text-align:center;font-size:12.5px}
+  .gua-item.on{border-color:var(--gold2);background:#1d1a12}
+  .gua-item span{display:block;font-size:17px;color:var(--gold);margin-bottom:1px}
+  .gua-item i{font-style:normal;font-size:10.5px;color:var(--ink2)}
+
+  .toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(20px);
+    background:rgba(30,40,54,.96);border:1px solid var(--gold2);color:var(--gold);
+    padding:8px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .divider{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:10px 0}
+  .hr-s{display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:11px;letter-spacing:.2em;margin:14px 0 6px}
+  .hr-s::before,.hr-s::after{content:"";flex:1;height:1px;background:var(--line)}
+  .list-item{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;
+    border-bottom:1px solid rgba(42,53,70,.6);font-size:13px}
+  .list-item:last-child{border-bottom:none}
+  .list-item .r{color:var(--ink2);font-size:11.5px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .stat{background:#0f1620;border:1px solid var(--line);border-radius:10px;padding:9px;text-align:center}
+  .stat b{display:block;color:var(--gold);font-size:16px}
+  .stat span{font-size:11px;color:var(--ink2)}
+
+  /* 步骤条 */
+  .steps{display:flex;gap:6px;margin:2px 0 10px}
+  .steps .st{flex:1;text-align:center;font-size:11px;color:var(--ink2);padding:6px 0 5px;
+    border-bottom:2px solid var(--line);letter-spacing:.08em}
+  .steps .st.on{color:var(--gold);border-color:var(--gold)}
+  /* 事项选择 */
+  .kind-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0 4px}
+  .kind{background:#0f1620;border:1px solid var(--line);border-radius:10px;padding:10px 2px;
+    text-align:center;font-size:13px;color:var(--ink)}
+  .kind.on{border-color:var(--gold2);background:#1d1a12;color:var(--gold);font-weight:600}
+  /* 结论卡 */
+  .verdict{background:linear-gradient(160deg,#1a2130,#141a24);border:1px solid var(--gold2)}
+  .verdict.good{border-color:rgba(87,184,148,.6)}
+  .verdict.warn{border-color:rgba(230,170,80,.6)}
+  .verdict.bad{border-color:rgba(224,92,92,.6)}
+  .verdict .vlabel{font-size:11px;color:var(--ink2);letter-spacing:.2em}
+  .verdict .vtitle{font-size:23px;color:var(--gold);margin:7px 0 4px;line-height:1.35;font-weight:700}
+  .verdict .vsub{font-size:12.5px;color:var(--ink2)}
+  .verdict .vyi{font-size:13.5px;color:#d7dfe9;margin-top:9px;padding-top:9px;
+    border-top:1px dashed var(--line);line-height:1.6}
+  .tag{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:999px;
+    border:1px solid var(--line);color:var(--ink2);margin:2px 6px 2px 0}
+  button.big{padding:15px;font-size:15.5px;letter-spacing:.28em}
+  .hintbox{background:#0f1620;border:1px dashed var(--line);border-radius:10px;padding:9px 11px;
+    font-size:12.5px;color:var(--ink2);line-height:1.7;margin:8px 0}
+  .hintbox b{color:var(--gold)}
+  .foldbtn{width:100%;text-align:left;background:transparent;border:1px dashed var(--line);
+    color:var(--ink2);font-size:13px;padding:10px 12px;border-radius:10px}
+  .foldbtn::after{content:" ▾";float:right}
+
+  /* 结论卡 v2 */
+  .verdict .vrow{display:flex;align-items:baseline;gap:10px;margin:6px 0 2px}
+  .verdict .vbig{font-size:31px;color:var(--gold);font-weight:700;letter-spacing:.1em;line-height:1.1}
+  .verdict .vpct{font-size:14px;color:var(--ink2);letter-spacing:.05em}
+  .verdict .vbar{height:6px;background:#0b1018;border-radius:4px;overflow:hidden;margin:8px 0 10px}
+  .verdict .vbar i{display:block;height:100%;border-radius:4px;
+    background:linear-gradient(90deg,#b9954f,#e3c07a)}
+  .verdict.warn .vbar i{background:linear-gradient(90deg,#8a6a2a,#e6b45c)}
+  .verdict.bad .vbar i{background:linear-gradient(90deg,#8a3a3a,#e05c5c)}
+  .verdict.ok .vbar i{background:linear-gradient(90deg,#3a5a7a,#6aa8e0)}
+
+  /* 卦象双图 */
+  .guapair{display:flex;gap:10px;justify-content:center;align-items:flex-start;margin:8px 0 4px}
+  .guacol{flex:1;text-align:center;min-width:0}
+  .guacol .gname{font-size:12.5px;color:var(--gold);margin-bottom:5px;letter-spacing:.06em}
+  .guacol .glabel{font-size:10.5px;color:var(--ink2);margin-top:5px}
+  .yaograph{display:flex;flex-direction:column-reverse;gap:4px;align-items:center}
+  .yaoline{display:flex;align-items:center;justify-content:center;gap:3px;height:7px;position:relative}
+  .yaoline i{display:block;height:5px;width:33px;border-radius:2px;background:#e3c07a}
+  .yaoline i.s{width:15px}
+  .yaoline i.mv{background:#e05c5c}
+  .yaoline .m{position:absolute;right:-14px;top:-3px;font-size:9px;color:var(--red)}
+  .guacol .arrow{color:var(--ink2);font-size:11px;padding-top:28px}
+
+  /* 应期时间线 */
+  .tl{position:relative;padding-left:16px;margin-top:2px}
+  .tl::before{content:"";position:absolute;left:3px;top:8px;bottom:8px;width:1px;background:var(--line)}
+  .tlitem{position:relative;padding:6px 0}
+  .tlitem::before{content:"";position:absolute;left:-16px;top:12px;width:7px;height:7px;
+    border-radius:50%;background:var(--gold2);box-shadow:0 0 0 2px var(--panel)}
+  .tlitem b{color:var(--gold);font-size:12.5px;font-weight:600}
+  .tlitem span{color:var(--ink);font-size:13px;margin-left:6px}
+  .tlitem i{font-style:normal;color:var(--ink2);font-size:11.5px;margin-left:6px}
+
+  /* 学习模式 */
+  .learn{margin-top:2px}
+  .learn .li{padding:6px 0;border-bottom:1px dashed rgba(42,53,70,.7)}
+  .learn .li:last-child{border-bottom:none}
+  .learn .li b{color:var(--gold2);font-size:12px;margin-right:6px}
+  .learn .li span{color:var(--ink2);font-size:12.5px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>玄 机 六 爻</h1>
+    <div class="sub">纳甲 · 世应 · 六亲 · 六神</div>
+  </header>
+
+  <main>
+    <!-- ========== 起卦 ========== -->
+    <section id="page-home" class="on">
+      <div class="card" style="text-align:center;padding:16px 12px">
+        <div style="font-size:22px;color:var(--gold);letter-spacing:.3em">玄 机</div>
+        <div class="muted" style="font-size:11.5px;margin-top:5px">
+          周易 · 六爻 · 梅花 · 小六壬 · 灵棋经 · 八字 · 奇门 · 黄历
+        </div>
+      </div>
+      <div class="grid" id="homeGrid"></div>
+      <div class="card">
+        <h3>每 日 一 卦</h3>
+        <div id="dailyBox2"><div class="muted">正在起卦…</div></div>
+      </div>
+    </section>
+
+    <section id="page-cast">
+      <div class="steps"><span class="st on" id="st1">① 选事</span><span class="st" id="st2">② 摇卦</span><span class="st" id="st3">③ 解卦</span></div>
+
+      <div class="card">
+        <h3>第一步 · 你想问什么</h3>
+        <div class="muted" style="margin-bottom:6px">选一个类别。卦里要根据这个来决定「看哪一爻」，选错了会答非所问。</div>
+        <div class="kind-grid" id="kindGrid"></div>
+        <div class="lbl" style="margin-top:12px">问 谁 的 事（代占时世爻代表对方）</div>
+        <div class="kind-grid" id="subjGrid"></div>
+        <label class="f">补充一句（可不填）</label>
+        <input id="question" placeholder="例：下个月的面试能不能过">
+      </div>
+
+      <div class="card">
+        <h3>第二步 · 静心摇卦</h3>
+        <div class="hintbox">
+          心里默念你的问题 <b>三遍</b>，然后连点六次下面的按钮。<br>
+          每点一次落下 <b>三枚铜钱</b>，得到的是一爻；六爻自下而上排成一卦。<br>
+          <span style="color:var(--gold)">不知道正反什么意思也没关系 —— 卦会自己说话。</span>
+        </div>
+        <div class="coins">
+          <div class="coin" id="c1"><span class="zi">乾</span></div>
+          <div class="coin" id="c2"><span class="zi">乾</span></div>
+          <div class="coin" id="c3"><span class="zi">乾</span></div>
+        </div>
+        <div class="muted" style="text-align:center" id="castHint">准备好了就点下面的按钮</div>
+        <div class="yaostack" id="yaoStack"></div>
+        <button class="pri big" id="btnCast" style="width:100%;margin-top:8px" onclick="doCast()">摇 第 一 爻</button>
+        <div class="row" style="margin-top:8px">
+          <button class="mini" onclick="resetCast()">重来</button>
+          <button class="mini" onclick="quickCast()">懒得摇，直接起卦</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>其他起卦法</h3>
+        <div class="row">
+          <button onclick="castByTimeNow()">此刻时间起卦</button>
+          <button onclick="castByNumPrompt()">报数起卦</button>
+        </div>
+        <div class="muted" style="margin-top:8px">时间起卦：年支数＋月＋日为上卦，再加时支数为下卦，总数除六取动爻（梅花正法）。</div>
+      </div>
+
+      <div class="card">
+        <h3>每 日 一 卦</h3>
+        <div id="dailyBox"><div class="muted">正在起卦…</div></div>
+      </div>
+
+      <div class="card">
+        <h3>卦例存档</h3>
+        <div id="historyList"><div class="muted">暂无记录</div></div>
+      </div>
+
+      <div class="card">
+        <h3>法 则 依 据</h3>
+        <div class="note">排盘：京房纳甲法。六亲以本宫五行为「我」，六神以日干起（甲乙青龙、丙丁朱雀、戊勾陈、己螣蛇、庚辛白虎、壬癸玄武），旬空以日柱定旬。</div>
+        <div class="note">历法：日柱用儒略日推六十甲子，年月柱以立春与十二节为界，晚子时（23:00 后）日柱进一日；节气与农历覆盖 1900–2100 年。</div>
+        <div class="note">起卦：三枚铜钱六摇，背数 0/1/2/3 对应 老阴·少阳·少阴·老阳，概率 1:3:3:1。</div>
+        <div class="note">经文：六十四卦卦辞、爻辞、象传、彖传取自《周易》通行本。</div>
+        <div class="note">小六壬：大安起正月、落宫起初一、再落宫起子时，三宫定课。</div>
+        <div class="note">梅花：年支数＋月＋日为上卦，再加时支数为下卦，总数除六取动爻，以体用生克断之。</div>
+      </div>
+    </section>
+
+    <!-- ========== 卦盘 ========== -->
+    <section id="page-pan">
+      <div id="panBody"><div class="card muted">尚未起卦。请先到「起卦」摇一卦。</div></div>
+    </section>
+
+    <!-- ========== 小六壬 ========== -->
+    <section id="page-lr">
+      <div class="card">
+        <h3>小六壬 · 时辰课</h3>
+        <div class="muted" style="margin-bottom:8px">依农历月、日、时起课：大安起正月，落宫起初一，再落宫起子时。</div>
+        <div class="row">
+          <div><label class="f">农历月</label><input id="lrM" type="number" min="1" max="12" value="1"></div>
+          <div><label class="f">农历日</label><input id="lrD" type="number" min="1" max="30" value="1"></div>
+        </div>
+        <label class="f">时辰</label>
+        <select id="lrH"></select>
+        <div class="row" style="margin-top:10px">
+          <button class="pri" onclick="runLr()">起 课</button>
+          <button onclick="lrNow()">用此刻农历时间</button>
+        </div>
+      </div>
+      <div id="lrOut"></div>
+      <div class="card">
+        <h3>六宫释义</h3>
+        <div id="lrAll"></div>
+      </div>
+    </section>
+
+    <!-- ========== 梅花 ========== -->
+    <section id="page-mh">
+      <div class="card">
+        <h3>梅花易数</h3>
+        <div class="row">
+          <div><label class="f">上卦数（1-8）</label><input id="mhA" type="number" value="1"></div>
+          <div><label class="f">下卦数（1-8）</label><input id="mhB" type="number" value="1"></div>
+        </div>
+        <div class="muted" style="margin-top:6px">先天卦数：乾1 兑2 离3 震4 巽5 坎6 艮7 坤8；动爻＝(上数＋下数)÷6 之余。</div>
+        <div class="row" style="margin-top:10px">
+          <button class="pri" onclick="runMh()">以此数起卦</button>
+          <button onclick="mhNow()">此刻时间起卦</button>
+        </div>
+      </div>
+      <div id="mhOut"></div>
+    </section>
+
+    <!-- ========== 学堂 ========== -->
+    <section id="page-qian">
+      <div class="back" onclick="window.__go('home')">‹ 返回首页</div>
+      <div class="card">
+        <h3>周 易 卦 签</h3>
+        <div class="hintbox">
+          六十四支签，对应六十四卦。<br>
+          心里默念所问，抽一支，以卦辞与签中爻为主断。
+        </div>
+        <button class="pri big" id="btnQian" style="margin-top:12px">抽 一 签</button>
+      </div>
+      <div id="qianOut"></div>
+    </section>
+
+    <section id="page-lq">
+      <div class="back" onclick="window.__go('home')">‹ 返回首页</div>
+      <div class="card">
+        <h3>灵 棋 经</h3>
+        <div class="hintbox">
+          十二枚棋，上四下四下四，各数其阳面。<br>
+          心里默念所问之事，然后掷棋。共一百二十五卦。
+        </div>
+        <button class="pri big" id="btnLq" style="margin-top:12px">掷 棋 起 卦</button>
+      </div>
+      <div id="lqOut"></div>
+    </section>
+
+    <section id="page-bz">
+      <div class="back" onclick="window.__go('home')">‹ 返回首页</div>
+      <div class="card">
+        <h3>四 柱 八 字</h3>
+        <div class="row" style="margin-top:8px">
+          <div><div class="lbl">年</div><input id="bzY" type="number" inputmode="numeric" placeholder="1990"></div>
+          <div><div class="lbl">月</div><input id="bzM" type="number" inputmode="numeric" placeholder="6"></div>
+          <div><div class="lbl">日</div><input id="bzD" type="number" inputmode="numeric" placeholder="15"></div>
+          <div><div class="lbl">时</div><input id="bzH" type="number" inputmode="numeric" placeholder="14"></div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="bzNow" onclick="window.__bzNow()">用此刻</button>
+          <button class="pri" onclick="window.__runBz()">排 盘</button>
+        </div>
+        <div class="muted" style="font-size:11px;margin-top:6px">
+          按公历（阳历）填写；不填时默认此刻。性别影响大运顺逆，可在结果里切换。
+        </div>
+      </div>
+      <div id="bzOut"></div>
+    </section>
+
+    <section id="page-qm">
+      <div class="back" onclick="window.__go('home')">‹ 返回首页</div>
+      <div class="card">
+        <h3>奇 门 遁 甲</h3>
+        <div class="hintbox">
+          时家奇门：按当下的年月日时起局。<br>
+          同一件事，换个时辰、换个方位，结果就不同。
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button onclick="window.__qmNow()">此刻起局</button>
+          <button class="pri" onclick="window.__runQm()">起 局</button>
+        </div>
+      </div>
+      <div id="qmOut"></div>
+    </section>
+
+    <section id="page-hl">
+      <div class="back" onclick="window.__go('home')">‹ 返回首页</div>
+      <div class="card">
+        <h3>今 日 黄 历</h3>
+        <div id="hlOut"><div class="muted">正在推算…</div></div>
+      </div>
+    </section>
+
+    <section id="page-xue">
+      <div id="xueBody"></div>
+    </section>
+
+    <!-- ========== 卦典 ========== -->
+    <section id="page-dict">
+      <div class="card">
+        <h3>六十四卦</h3>
+        <div class="gua-list" id="guaGrid"></div>
+      </div>
+      <div id="dictOut"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <div class="on" data-p="home"><i>⌂</i>首页</div>
+    <div data-p="cast"><i>☰</i>六爻</div>
+    <div data-p="pan"><i>☯</i>解卦</div>
+    <div data-p="dict"><i>▤</i>卦典</div>
+    <div data-p="xue"><i>❖</i>学堂</div>
+  </nav>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="data.js"></script>
+<script src="data2.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+# Android / Gradle
+.gradle/
+build/
+*/build/
+local.properties
+*.iml
+.idea/
+.gradle/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Flutter
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Node / Web
+node_modules/
+dist/
+.vite/
+
+# Secrets & signing
+*.jks
+*.keystore
+*.apk
+*.aab
+.env
+.env.*
+google-services.json
+GoogleService-Info.plist
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
