@@ -8,6 +8,8 @@ mkdir -p "$ROOT/dist"
 cp "$ROOT/app/src/main/AndroidManifest.xml" "$TMP/AndroidManifest.xml"
 cp -r "$ROOT/app/src/main/res" "$TMP/res"
 cp -r "$ROOT/app/src/main/assets" "$TMP/assets"
+cp -r "$ROOT/app/src/main/smali" "$TMP/smali"
+cp "$ROOT/apktool.yml" "$TMP/apktool.yml"
 
 apktool b -f -o "$TMP/unsigned.apk" "$TMP"
 
